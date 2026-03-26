@@ -11,15 +11,35 @@ const Game = () => {
   const { blocks, addBlock, isGameOver, resetGame } = useGameStore();
 
   useEffect(() => {
-    // Initialize blocks (grass / monster / lava)
+    // Initialize blocks without consecutive repetitions.
+    const getRandomType = (previousType?: string) => {
+      let type: "grass" | "monster" | "lava";
+
+      do {
+        const r = Math.random();
+        type = r < 0.7 ? "grass" : r < 0.85 ? "monster" : "lava";
+      } while (type === previousType);
+
+      return type;
+    };
+
+    let prevType: "grass" | "monster" | "lava" | undefined;
     for (let i = 0; i < 10; i++) {
-      const r = Math.random();
-      const type = r < 0.7 ? "grass" : r < 0.85 ? "monster" : "lava";
+      let type: "grass" | "monster" | "lava";
+
+      if (i < 5 || i === 0) {
+        // First block is always grass
+        type = "grass";
+      } else {
+        type = getRandomType(prevType);
+      }
+
       addBlock({
         id: i,
         type,
         position: [i, 0, 0],
       });
+      prevType = type;
     }
   }, [addBlock]);
 

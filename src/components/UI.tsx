@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useGameStore } from "../store.ts";
 
 const UI = () => {
@@ -9,6 +10,15 @@ const UI = () => {
       : gameOverReason === "monster"
         ? "Você foi atacado pelo monstro"
         : "";
+
+  const scoreMax = localStorage.getItem("scoreMax");
+
+    useEffect(() => {
+        if (isGameOver) {
+            if (score > Number(scoreMax) || !scoreMax) {
+            localStorage.setItem("scoreMax", String(Math.max(score, Number(scoreMax) || 0)));
+        }
+    }}, [isGameOver, score, scoreMax]);
 
   return (
     <>
@@ -37,6 +47,11 @@ const UI = () => {
         }}
       >
         Passos: {score}
+        
+        <br />
+        
+        Recorde: {scoreMax || 0}
+
         {isGameOver && (
           <div
             style={{
